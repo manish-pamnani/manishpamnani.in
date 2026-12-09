@@ -4,7 +4,7 @@ import path from "node:path";
 export type BlogPost = {
   title: string;
   slug: string;
-  date: Date;
+  date: Date | null;
   description: string;
   href: string;
 };
@@ -32,7 +32,7 @@ function parseFrontmatter(
   let currentKey: string | null = null;
   let currentList: string[] | null = null;
 
-  for (const line of match[1].split("\n")) {
+  for (const line of match[1].split(/\r?\n/)) {
     const listItem = line.match(/^\s+-\s+(.+)$/);
     if (listItem && currentKey && currentList) {
       currentList.push(unquote(listItem[1].trim()));
@@ -75,17 +75,22 @@ export function getBlogPosts(): BlogPost[] {
       const raw = fs.readFileSync(path.join(POSTS_DIR, file), "utf8");
       const frontmatter = parseFrontmatter(raw);
       const slug = String(frontmatter.slug ?? file.replace(/\.md$/, ""));
+      const parsedDate = new Date(String(frontmatter.date ?? ""));
 
       return {
         title: String(frontmatter.title ?? slug),
         slug,
-        date: new Date(String(frontmatter.date ?? "")),
+        date: Number.isNaN(parsedDate.getTime()) ? null : parsedDate,
         description: String(frontmatter.description ?? ""),
         href: `${BLOG_BASE}/${slug}/`,
       };
     });
 
-  return posts.sort((a, b) => b.date.getTime() - a.date.getTime());
+  return posts.sort((a, b) => {
+    if (!a.date) return b.date ? 1 : 0;
+    if (!b.date) return -1;
+    return b.date.getTime() - a.date.getTime();
+  });
 }
 
 export function formatBlogDate(date: Date): string {

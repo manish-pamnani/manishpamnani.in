@@ -196,12 +196,14 @@ export default function Home() {
                 {blogPosts.map((post) => (
                   <li key={post.slug} className="py-6 first:pt-0 last:pb-0">
                     <a href={post.href} className="group block">
-                      <time
-                        dateTime={post.date.toISOString().slice(0, 10)}
-                        className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
-                      >
-                        {formatBlogDate(post.date)}
-                      </time>
+                      {post.date ? (
+                        <time
+                          dateTime={post.date.toISOString().slice(0, 10)}
+                          className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+                        >
+                          {formatBlogDate(post.date)}
+                        </time>
+                      ) : null}
                       <h3 className="mt-2 text-lg font-medium text-zinc-950 group-hover:underline dark:text-zinc-50">
                         {post.title}
                       </h3>

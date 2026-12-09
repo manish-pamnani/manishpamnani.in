@@ -22,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...blogPosts.map((post) => ({
       url: `${site.url}${post.href}`,
-      lastModified: post.date,
+      lastModified: post.date ?? undefined,
       changeFrequency: "yearly" as const,
       priority: 0.7,
     })),
